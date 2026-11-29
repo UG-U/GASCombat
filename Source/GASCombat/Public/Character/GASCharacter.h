@@ -27,6 +27,8 @@ public:
 
 	virtual int32 GetPlayerLevel()override;
 
+	virtual void Die(AActor* Killer) override;
+
     // 生成默认双刀（在服务器端初始化时调用）
     UFUNCTION(BlueprintCallable, Category = "Weapon")
     void SpawnDualWeapons();
@@ -49,6 +51,7 @@ protected:
 
     // 网络同步
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 
     // 蓝图中配置的武器类

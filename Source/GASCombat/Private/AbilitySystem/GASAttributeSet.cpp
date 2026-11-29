@@ -23,6 +23,11 @@ UGASAttributeSet::UGASAttributeSet()
 	*/
 	TagsToAttribute.Add(GASGameplayTags::Attributes_Secondary_MaxHealth, GetMaxHealthAttribute);
 	TagsToAttribute.Add(GASGameplayTags::Attributes_Secondary_MaxMana, GetMaxManaAttribute);
+	TagsToAttribute.Add(GASGameplayTags::Attributes_Secondary_AttackPower, GetAttackPowerAttribute);
+	TagsToAttribute.Add(GASGameplayTags::Attributes_Secondary_Armor, GetArmorAttribute);
+	TagsToAttribute.Add(GASGameplayTags::Attributes_Secondary_CritChance, GetCritChanceAttribute);
+	TagsToAttribute.Add(GASGameplayTags::Attributes_Secondary_CritDamage, GetCritDamageAttribute);
+	TagsToAttribute.Add(GASGameplayTags::Attributes_Secondary_RegenMana, GetRegenManaAttribute);
 }
 
 void UGASAttributeSet::SetFEffectProperties(const FGameplayEffectModCallbackData& Data, FEffectProperties& Props)const
@@ -80,6 +85,13 @@ void UGASAttributeSet::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	*/
 	DOREPLIFETIME_CONDITION_NOTIFY(UGASAttributeSet, MaxHealth, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(UGASAttributeSet, MaxMana, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UGASAttributeSet, AttackPower, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UGASAttributeSet, Armor, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UGASAttributeSet, CritChance, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UGASAttributeSet, CritDamage, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UGASAttributeSet, RegenMana, COND_None, REPNOTIFY_Always);
+
+
 }
 
 void UGASAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribute, float& NewValue)
@@ -93,6 +105,27 @@ void UGASAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribute, f
 	{
 		NewValue = FMath::Clamp(NewValue, 0.f, GetMaxMana());
 	}
+
+	if (GetCritChanceAttribute() == Attribute)
+	{
+		NewValue = FMath::Clamp(NewValue, 0.f, 60.f);
+	}
+	if (GetAttackPowerAttribute() == Attribute)
+	{
+		NewValue = FMath::Max(NewValue, 0.f);
+	}
+	if (GetArmorAttribute() == Attribute)
+	{
+		NewValue = FMath::Max(NewValue, 0.f);
+	}
+	if (GetCritDamageAttribute() == Attribute)
+	{
+		NewValue = FMath::Max(NewValue, 0.f);
+	}
+	if (GetRegenManaAttribute() == Attribute)
+	{
+		NewValue = FMath::Max(NewValue, 0.f);
+	}
 }
 
 void UGASAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data)
@@ -105,10 +138,51 @@ void UGASAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbac
 	if (Data.EvaluatedData.Attribute == GetHealthAttribute())
 	{
 		SetHealth(FMath::Clamp(GetHealth(), 0.f, GetMaxHealth()));
+
+		UAbilitySystemComponent* OwningASC = GetOwningAbilitySystemComponent();
+		const bool bIsServer = OwningASC && OwningASC->IsOwnerActorAuthoritative();
+		if (GetHealth() <= 0.f)
+		{
+			if (bIsServer && !bOutOfHealth)
+			{
+				bOutOfHealth = true;
+				OnOutOfHealth.Broadcast(Props);
+			}
+		}
+		else
+		{
+			bOutOfHealth = false;
+
+			if (bIsServer && Data.EvaluatedData.Magnitude < 0.f)
+			{
+				OnDamaged.Broadcast(Props);
+			}
+		}
 	}
 	if (Data.EvaluatedData.Attribute == GetManaAttribute())
 	{
 		SetMana(FMath::Clamp(GetMana(), 0.f, GetMaxMana()));
+	}
+
+	if (Data.EvaluatedData.Attribute == GetCritChanceAttribute())
+	{
+		SetCritChance(FMath::Clamp(GetCritChance(), 0.f, 60.f));
+	}
+	if (Data.EvaluatedData.Attribute == GetAttackPowerAttribute())
+	{
+		SetAttackPower(FMath::Max(GetAttackPower(), 0.f));
+	}
+	if (Data.EvaluatedData.Attribute == GetArmorAttribute())
+	{
+		SetArmor(FMath::Max(GetArmor(), 0.f));
+	}
+	if (Data.EvaluatedData.Attribute == GetCritDamageAttribute())
+	{
+		SetCritDamage(FMath::Max(GetCritDamage(), 0.f));
+	}
+	if (Data.EvaluatedData.Attribute == GetRegenManaAttribute())
+	{
+		SetRegenMana(FMath::Max(GetRegenMana(), 0.f));
 	}
 }
 
@@ -151,4 +225,29 @@ void UGASAttributeSet::OnRep_MaxHealth(const FGameplayAttributeData& OldMaxHealt
 void UGASAttributeSet::OnRep_MaxMana(const FGameplayAttributeData& OldMaxMana)
 {
 	GAMEPLAYATTRIBUTE_REPNOTIFY(UGASAttributeSet, MaxMana, OldMaxMana);
+}
+
+void UGASAttributeSet::OnRep_AttackPower(const FGameplayAttributeData& OldAttackPower)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UGASAttributeSet, AttackPower, OldAttackPower);
+}
+
+void UGASAttributeSet::OnRep_Armor(const FGameplayAttributeData& OldArmor)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UGASAttributeSet, Armor, OldArmor);
+}
+
+void UGASAttributeSet::OnRep_CritChance(const FGameplayAttributeData& OldCritChance)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UGASAttributeSet, CritChance, OldCritChance);
+}
+
+void UGASAttributeSet::OnRep_CritDamage(const FGameplayAttributeData& OldCritDamage)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UGASAttributeSet, CritDamage, OldCritDamage);
+}
+
+void UGASAttributeSet::OnRep_RegenMana(const FGameplayAttributeData& OldRegenMana)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UGASAttributeSet, RegenMana, OldRegenMana);
 }

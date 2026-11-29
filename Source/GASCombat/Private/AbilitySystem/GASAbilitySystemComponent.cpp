@@ -3,7 +3,7 @@
 
 #include "AbilitySystem/GASAbilitySystemComponent.h"
 #include <GameplayAbility/GASGameplayAbility.h>
-
+#include"GASGameplayTags.h"
 void UGASAbilitySystemComponent::AbilityActorInfoSet()
 {
 	OnGameplayEffectAppliedDelegateToSelf.AddUObject(this, &UGASAbilitySystemComponent::ClientEffectApplied);
@@ -20,6 +20,26 @@ void UGASAbilitySystemComponent::AddCharacterAbility(TArray<TSubclassOf<UGamepla
 {
 	for (auto& AbilityClass : Abilities)
 	{
+		if (!AbilityClass)
+		{
+			continue;
+		}
+
+		// 已授予过同类能力就跳过，避免重生后 spec 越叠越多
+		bool bAlreadyGranted = false;
+		for (const FGameplayAbilitySpec& ExistingSpec : GetActivatableAbilities())
+		{
+			if (ExistingSpec.Ability && ExistingSpec.Ability->GetClass() == AbilityClass.Get())
+			{
+				bAlreadyGranted = true;
+				break;
+			}
+		}
+		if (bAlreadyGranted)
+		{
+			continue;
+		}
+
 		FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(AbilityClass, 1);
 		if (UGASGameplayAbility* GameplayAbility = Cast<UGASGameplayAbility>(AbilitySpec.Ability))
 		{

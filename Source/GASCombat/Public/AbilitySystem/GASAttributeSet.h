@@ -54,6 +54,12 @@ struct FEffectProperties {
 /**
  * 
  */
+
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnOutOfHealth, const FEffectProperties&);
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnDamaged, const FEffectProperties&);
+
 UCLASS()
 class GASCOMBAT_API UGASAttributeSet : public UAttributeSet
 {
@@ -62,6 +68,12 @@ class GASCOMBAT_API UGASAttributeSet : public UAttributeSet
 public:
 	UGASAttributeSet();
 	void SetFEffectProperties(const FGameplayEffectModCallbackData& Data, FEffectProperties& Props)const;
+
+	// 生命归零时广播（仅服务器）
+	FOnOutOfHealth OnOutOfHealth;
+
+	// 受到伤害且未死亡时广播（仅服务器），用于方向化受击
+	FOnDamaged OnDamaged;
 
 	//复制属性注册函数，只在服务器调用一次，用于构建复制列表
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -137,4 +149,43 @@ public:
 
 	UFUNCTION()
 	virtual void OnRep_MaxMana(const FGameplayAttributeData& OldMaxMana);
+
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_AttackPower, Category = "Secondary Attributes")
+	FGameplayAttributeData AttackPower;
+	ATTRIBUTE_ACCESSORS(UGASAttributeSet, AttackPower);
+
+	UFUNCTION()
+	virtual void OnRep_AttackPower(const FGameplayAttributeData& OldAttackPower);
+
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_Armor, Category = "Secondary Attributes")
+	FGameplayAttributeData Armor;
+	ATTRIBUTE_ACCESSORS(UGASAttributeSet, Armor);
+
+	UFUNCTION()
+	virtual void OnRep_Armor(const FGameplayAttributeData& OldArmor);
+
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_CritChance, Category = "Secondary Attributes")
+	FGameplayAttributeData CritChance;
+	ATTRIBUTE_ACCESSORS(UGASAttributeSet, CritChance);
+
+	UFUNCTION()
+	virtual void OnRep_CritChance(const FGameplayAttributeData& OldCritChance);
+
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_CritDamage, Category = "Secondary Attributes")
+	FGameplayAttributeData CritDamage;
+	ATTRIBUTE_ACCESSORS(UGASAttributeSet, CritDamage);
+
+	UFUNCTION()
+	virtual void OnRep_CritDamage(const FGameplayAttributeData& OldCritDamage);
+
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_RegenMana, Category = "Secondary Attributes")
+	FGameplayAttributeData RegenMana;
+	ATTRIBUTE_ACCESSORS(UGASAttributeSet, RegenMana);
+
+	UFUNCTION()
+	virtual void OnRep_RegenMana(const FGameplayAttributeData& OldRegenMana);
+
+
+private:
+	bool bOutOfHealth = false;
 };

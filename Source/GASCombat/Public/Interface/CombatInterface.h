@@ -6,7 +6,8 @@
 #include "UObject/Interface.h"
 #include "CombatInterface.generated.h"
 
-// This class does not need to be modified.
+class AActor;
+
 UINTERFACE(MinimalAPI)
 class UCombatInterface : public UInterface
 {
@@ -22,5 +23,12 @@ class GASCOMBAT_API ICombatInterface
 
 
 public:
+	//获取角色等级
 	virtual int32 GetPlayerLevel();
+
+	// 死亡入口：由伤害结算方在服务器调用
+	virtual void Die(AActor* Killer);
+
+	// 是否已死亡
+	virtual bool IsDead() const;
 };

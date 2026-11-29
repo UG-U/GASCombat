@@ -8,7 +8,7 @@ public class GASCombat : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 	
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore","EnhancedInput","GameplayAbilities","GameplayTags","GameplayTasks","AIModule","MotionWarping","Niagara" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore","EnhancedInput","GameplayAbilities","GameplayTags","GameplayTasks","AIModule","MotionWarping","Niagara","UMG","Slate","SlateCore" });
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
 

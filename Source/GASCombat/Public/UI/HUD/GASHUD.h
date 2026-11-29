@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/HUD.h"
+#include "TimerManager.h"
 #include "GASHUD.generated.h"
 
 
@@ -15,6 +16,8 @@ class UAttributeSet;
 class UOverlayWidgetController;
 class UGASUserWidget;
 class UGASOverlayWidgetController;
+class UCombatFeedbackDataAsset;
+class UDamageNumberWidget;
 class UMenuAttributeWidgetController;
 struct FWidgetControllerParams;
 /**
@@ -43,4 +46,20 @@ public:
 	TObjectPtr<UMenuAttributeWidgetController>MenuAttributeWidgetController;
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<UMenuAttributeWidgetController>MenuAttributeWidgetControllerClass;
+
+public:
+	void ShowCombatFeedback(const FVector& Location, float Damage, bool bCrit, AActor* Attacker, AActor* Victim);
+	void ShowDamageNumber(const FVector& Location, float Damage, bool bCrit, const FLinearColor& Color);
+
+	UPROPERTY(EditDefaultsOnly, Category = "Combat|Feedback")
+	TObjectPtr<UCombatFeedbackDataAsset> CombatFeedbackData;
+
+protected:
+	UPROPERTY()
+	TArray<TObjectPtr<UDamageNumberWidget>> DamageNumberPool;
+
+	TMap<UDamageNumberWidget*, FTimerHandle> DamageNumberTimers;
+
+	int32 DamageNumberCursor = 0;
+	int32 MaxDamageNumbers = 16;
 };

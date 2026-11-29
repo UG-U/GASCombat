@@ -9,3 +9,12 @@ int32 ICombatInterface::GetPlayerLevel()
 {
 	return 0;
 }
+
+void ICombatInterface::Die(AActor* Killer)
+{
+}
+
+bool ICombatInterface::IsDead() const
+{
+	return false;
+}

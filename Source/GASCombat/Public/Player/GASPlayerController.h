@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include <InputActionValue.h>
+#include "TimerManager.h"
 #include "GASPlayerController.generated.h"
 
 
@@ -25,6 +26,11 @@ class GASCOMBAT_API AGASPlayerController : public APlayerController
 public:
 	AGASPlayerController();
 	virtual void SetupInputComponent() override;
+
+	// 服务器：角色死亡后禁用输入并安排重生
+	void HandlePlayerDeath();
+
+	virtual void OnPossess(APawn* InPawn) override;
 protected:
 	virtual void BeginPlay() override;
 	/*
@@ -58,6 +64,7 @@ protected:
 	void AbilityInputTagHeld(const FGameplayTag InputTag);
 
 	UGASAbilitySystemComponent* GetGASASC();
+
 
 private:
 	UPROPERTY()

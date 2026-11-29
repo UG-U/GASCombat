@@ -24,6 +24,8 @@ public:
 
 	virtual int32 GetPlayerLevel()override;
 
+	virtual void Die(AActor* Killer) override;
+
 	UPROPERTY(EditAnywhere,Category="PlayerLevel")
 	int32 Level;
 
@@ -39,5 +41,7 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
 	TObjectPtr<UWidgetComponent>HealthBar;
+
+	virtual void OnDeathVisuals() override;
 
 };

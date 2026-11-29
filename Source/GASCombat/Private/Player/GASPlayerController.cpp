@@ -7,6 +7,8 @@
 #include <EnhancedInput/GASInputComponent.h>
 #include <AbilitySystem/GASAbilitySystemComponent.h>
 #include <AbilitySystemBlueprintLibrary.h>
+#include "GameFramework/GameModeBase.h"
+#include "GameMode/GASGameMode.h"
 AGASPlayerController::AGASPlayerController()
 {
 
@@ -132,3 +134,34 @@ UGASAbilitySystemComponent* AGASPlayerController::GetGASASC()
 }
 
 
+
+void AGASPlayerController::HandlePlayerDeath()
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+
+	DisableInput(this);
+	SetIgnoreMoveInput(true);
+	SetIgnoreLookInput(true);
+
+	// 优先把重生规则交给 GameMode
+	if (AGASGameMode* GM = GetWorld() ? GetWorld()->GetAuthGameMode<AGASGameMode>() : nullptr)
+	{
+		GM->RequestRespawn(this);
+		return;
+	}
+
+}
+
+
+
+void AGASPlayerController::OnPossess(APawn* InPawn)
+{
+	Super::OnPossess(InPawn);
+
+	EnableInput(this);
+	ResetIgnoreMoveInput();
+	ResetIgnoreLookInput();
+}

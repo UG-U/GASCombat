@@ -9,6 +9,9 @@
 #include "GASGameplayTags.h"
 #include "MotionWarpingComponent.h"
 #include "GenericTeamAgentInterface.h"
+#include "Interface/CombatInterface.h"
+#include "Character/GASCharacterBase.h"
+#include "AbilitySystem/GASAttributeSet.h"
 
 void UGASMeleeAbilityBase::EndAbility(
 	const FGameplayAbilitySpecHandle Handle,
@@ -154,6 +157,14 @@ bool UGASMeleeAbilityBase::IsValidMeleeTarget(AActor* Target, UAbilitySystemComp
 		return false;
 	}
 
+	if (ICombatInterface* CombatTarget = Cast<ICombatInterface>(Target))
+	{
+		if (CombatTarget->IsDead())
+		{
+			return false;
+		}
+	}
+
 	UAbilitySystemComponent* TargetASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Target);
 	if (!TargetASC)
 	{
@@ -234,7 +245,23 @@ int32 UGASMeleeAbilityBase::ApplyMeleeDamage(const TArray<FHitResult>& HitResult
 		SpecHandle.Data->SetSetByCallerMagnitude(
 			GASGameplayTags::Data_Damage_Multiplier, GetMeleeDamageMultiplier());
 
+		UGASAttributeSet* TargetAttributeSet = const_cast<UGASAttributeSet*>(TargetASC->GetSet<UGASAttributeSet>());
+		const float HealthBefore = TargetAttributeSet ? TargetAttributeSet->GetHealth() : 0.f;
+
 		SourceASC->ApplyGameplayEffectSpecToTarget(*SpecHandle.Data.Get(), TargetASC);
+
+		const float HealthAfter = TargetAttributeSet ? TargetAttributeSet->GetHealth() : 0.f;
+		const float ActualDamage = FMath::Max(0.f, HealthBefore - HealthAfter);
+
+		if (AGASCharacterBase* AttackerCharacter = Cast<AGASCharacterBase>(GetAvatarActorFromActorInfo()))
+		{
+			FVector FeedbackLocation = Hit.ImpactPoint;
+			if (FeedbackLocation.IsNearlyZero())
+			{
+				FeedbackLocation = Target->GetActorLocation();
+			}
+			AttackerCharacter->Multicast_OnHitFeedback(Target, FeedbackLocation, ActualDamage, false);
+		}
 		++AppliedCount;
 	}
 
@@ -272,6 +299,14 @@ AActor* UGASMeleeAbilityBase::FindClosestEnemyInRange(float Range) const
 		if (!TargetActor)
 		{
 			continue;
+		}
+
+		if (ICombatInterface* CombatTarget = Cast<ICombatInterface>(TargetActor))
+		{
+			if (CombatTarget->IsDead())
+			{
+				continue;
+			}
 		}
 
 		IGenericTeamAgentInterface* OwnerTeam = Cast<IGenericTeamAgentInterface>(Avatar);

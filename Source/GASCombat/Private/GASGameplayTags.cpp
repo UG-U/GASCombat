@@ -14,6 +14,13 @@ namespace GASGameplayTags {
 
 	UE_DEFINE_GAMEPLAY_TAG(Attributes_Secondary_MaxHealth, "Attributes.Secondary.MaxHealth");
 	UE_DEFINE_GAMEPLAY_TAG(Attributes_Secondary_MaxMana, "Attributes.Secondary.MaxMana");
+	UE_DEFINE_GAMEPLAY_TAG(Attributes_Secondary_AttackPower, "Attributes.Secondary.AttackPower");
+	UE_DEFINE_GAMEPLAY_TAG(Attributes_Secondary_Armor, "Attributes.Secondary.Armor");
+	UE_DEFINE_GAMEPLAY_TAG(Attributes_Secondary_CritChance, "Attributes.Secondary.CritChance");
+	UE_DEFINE_GAMEPLAY_TAG(Attributes_Secondary_CritDamage, "Attributes.Secondary.CritDamage");
+	UE_DEFINE_GAMEPLAY_TAG(Attributes_Secondary_RegenMana, "Attributes.Secondary.RegenMana");
+	
+
 
 	/*
 	* ¼¼ÄÜÊäÈë±êÇ©
@@ -48,6 +55,8 @@ namespace GASGameplayTags {
 	*/
 	UE_DEFINE_GAMEPLAY_TAG(State_Attacking, "State.Attacking");//¹¥»÷×´Ì¬
 	UE_DEFINE_GAMEPLAY_TAG(State_Invincible, "State.Invincible");//ÎÞµÐ×´Ì¬
+	UE_DEFINE_GAMEPLAY_TAG(State_Regen_Mana, "State.Regen.Mana");//»ØÀ¶×´Ì¬
+	UE_DEFINE_GAMEPLAY_TAG(State_Dead, "State.Dead");//ËÀÍö×´Ì¬
 	UE_DEFINE_GAMEPLAY_TAG(State_Weapon_Dual, "State.Weapon.Dual");//Ë«µ¶ÐÎÌ¬
 	UE_DEFINE_GAMEPLAY_TAG(State_Weapon_Combined, "State.Weapon.Combined");//µ¥µ¶ÐÎÌ¬
 }

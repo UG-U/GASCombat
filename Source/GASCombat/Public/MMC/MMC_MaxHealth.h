@@ -3,14 +3,14 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameplayModMagnitudeCalculation.h"
+#include "MMC/MMC_SecondaryBase.h"
 #include "MMC_MaxHealth.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class GASCOMBAT_API UMMC_MaxHealth : public UGameplayModMagnitudeCalculation
+class GASCOMBAT_API UMMC_MaxHealth : public UMMC_SecondaryBase
 {
 	GENERATED_BODY()
 	
@@ -21,5 +21,5 @@ public:
 
 private:
 
-	FGameplayEffectAttributeCaptureDefinition VigarDef;
+	FGameplayEffectAttributeCaptureDefinition CaptureDef;
 };

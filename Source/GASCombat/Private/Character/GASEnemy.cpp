@@ -38,6 +38,8 @@ void AGASEnemy::BeginPlay()
 
 	InitialAttributes();
 
+	BindAttributeDelegates();
+
 	if (UGASUserWidget* GASUserWidget = Cast<UGASUserWidget>(HealthBar->GetUserWidgetObject()))
 	{
 		GASUserWidget->SetWidgetController(this);
@@ -59,5 +61,27 @@ void AGASEnemy::BeginPlay()
 
 		OnHealthChange.Broadcast(GASAS->GetHealth());
 		OnMaxHealthChange.Broadcast(GASAS->GetMaxHealth());
+	}
+}
+
+void AGASEnemy::Die(AActor* Killer)
+{
+	Super::Die(Killer);
+
+	if (HealthBar)
+	{
+		HealthBar->SetVisibility(false);
+	}
+
+	SetLifeSpan(CorpseLifeSpan);
+}
+
+void AGASEnemy::OnDeathVisuals()
+{
+	Super::OnDeathVisuals();
+
+	if (HealthBar)
+	{
+		HealthBar->SetVisibility(false);
 	}
 }
