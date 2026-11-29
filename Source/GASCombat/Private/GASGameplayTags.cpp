@@ -49,6 +49,8 @@ namespace GASGameplayTags {
 
 	//ÉËº¦±¶ÂÊ±êÇ©
 	UE_DEFINE_GAMEPLAY_TAG(Data_Damage_Multiplier, "Data.Damage.Multiplier");
+	UE_DEFINE_GAMEPLAY_TAG(Data_Damage_Base, "Data.Damage.Base");
+	UE_DEFINE_GAMEPLAY_TAG(Data_Damage_Crit, "Data.Damage.Crit");
 
 	/*
 	* ×´Ì¬±êÇ©

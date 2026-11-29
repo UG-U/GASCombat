@@ -21,6 +21,9 @@ struct FComboStep
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combo")
 	float DamageMultiplier = 1.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combo")
+	float BaseDamage = 10.f;
 };
 
 

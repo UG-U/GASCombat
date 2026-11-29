@@ -249,3 +249,12 @@ float UGA_MeleeAttack::GetMeleeDamageMultiplier() const
     }
     return 1.f;
 }
+
+float UGA_MeleeAttack::GetMeleeBaseDamage() const
+{
+    if (CurrentComboConfig && CurrentComboConfig->ComboSteps.IsValidIndex(ComboIndex))
+    {
+        return CurrentComboConfig->ComboSteps[ComboIndex].BaseDamage;
+    }
+    return Super::GetMeleeBaseDamage();
+}

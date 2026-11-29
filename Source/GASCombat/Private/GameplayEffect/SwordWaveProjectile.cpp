@@ -7,6 +7,7 @@
 #include"NiagaraComponent.h"
 #include <AbilitySystemGlobals.h>
 #include"AbilitySystemComponent.h"
+#include"GASGameplayTags.h"
 ASwordWaveProjectile::ASwordWaveProjectile()
 {
  	
@@ -49,6 +50,12 @@ void ASwordWaveProjectile::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, A
         Context.AddHitResult(SweepResult);
 
         FGameplayEffectSpecHandle Spec = SourceASC->MakeOutgoingSpec(DamageEffectClass, 1.f, Context);
+        if (Spec.IsValid())
+        {
+            Spec.Data->SetSetByCallerMagnitude(GASGameplayTags::Data_Damage_Base, 10.f);
+            Spec.Data->SetSetByCallerMagnitude(GASGameplayTags::Data_Damage_Multiplier, 1.f);
+            Spec.Data->SetSetByCallerMagnitude(GASGameplayTags::Data_Damage_Crit, 0.f);
+        }
         SourceASC->ApplyGameplayEffectSpecToTarget(*Spec.Data.Get(), TargetASC);
 
         // 命中后可以触发 GameplayCue 播放爆炸特效，并销毁自身

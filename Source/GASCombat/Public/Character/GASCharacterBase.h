@@ -90,9 +90,6 @@ protected:
 
 	void HandleDamaged(const FEffectProperties& Props);
 
-	//冗余的第三级兜底，测试使用，若完成则可删去
-	UPROPERTY(EditDefaultsOnly, Category = "Combat|Animation")
-	TObjectPtr<UAnimMontage> HitReactMontage;
 
 	// 四方向受击配置；
 	UPROPERTY(EditDefaultsOnly, Category = "Combat|Animation")

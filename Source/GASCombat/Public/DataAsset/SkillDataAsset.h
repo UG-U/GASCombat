@@ -18,6 +18,9 @@ struct FSkillFormData
     UPROPERTY(EditDefaultsOnly) 
     TObjectPtr<UAnimMontage> SkillMontage; // 该形态下的动画
 
+    UPROPERTY(EditDefaultsOnly)
+    float BaseDamage = 20.f; // 该形态下的基础伤害
+
     UPROPERTY(EditDefaultsOnly) 
     TSubclassOf<UGameplayEffect> DamageGE; // 该形态下的伤害（可能双刀伤害高）
 

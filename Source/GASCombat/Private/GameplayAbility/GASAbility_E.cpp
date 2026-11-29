@@ -77,3 +77,15 @@ TSubclassOf<UGameplayEffect> UGASAbility_E::GetMeleeDamageEffect() const
 	const bool bIsDual = ASC && ASC->HasMatchingGameplayTag(GASGameplayTags::State_Weapon_Dual);
 	return bIsDual ? SkillData->DualFormData.DamageGE : SkillData->CombinedFormData.DamageGE;
 }
+
+float UGASAbility_E::GetMeleeBaseDamage() const
+{
+	if (!SkillData)
+	{
+		return Super::GetMeleeBaseDamage();
+	}
+
+	UAbilitySystemComponent* ASC = GetAbilitySystemComponentFromActorInfo();
+	const bool bIsDual = ASC && ASC->HasMatchingGameplayTag(GASGameplayTags::State_Weapon_Dual);
+	return bIsDual ? SkillData->DualFormData.BaseDamage : SkillData->CombinedFormData.BaseDamage;
+}

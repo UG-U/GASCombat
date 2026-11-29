@@ -74,6 +74,7 @@ protected:
 
     virtual TSubclassOf<UGameplayEffect> GetMeleeDamageEffect() const override;
     virtual float GetMeleeDamageMultiplier() const override;
+    virtual float GetMeleeBaseDamage() const override;
 
 
     // 当前连击段数

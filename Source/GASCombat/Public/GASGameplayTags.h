@@ -68,6 +68,8 @@ namespace GASGameplayTags {
 	* Data
 	*/
 	GASCOMBAT_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Damage_Multiplier);
+	GASCOMBAT_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Damage_Base);
+	GASCOMBAT_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Damage_Crit);
 	/*
 	* State Tags
 	*/

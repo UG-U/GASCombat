@@ -31,6 +31,7 @@ public:
 	void OnDamageFrameEvent(FGameplayEventData Payload);
 
 	virtual TSubclassOf<UGameplayEffect> GetMeleeDamageEffect() const override;
+	virtual float GetMeleeBaseDamage() const override;
 
 
 

@@ -146,10 +146,6 @@ void AGASCharacterBase::Multicast_PlayHitReact_Implementation(uint8 DirectionInd
 	{
 		Montage = HitReactData->GetMontage(static_cast<EHitReactDirection>(DirectionIndex));
 	}
-	if (!Montage)
-	{
-		Montage = HitReactMontage;
-	}
 	if (!Montage) return;
 
 	StopAnimMontage();

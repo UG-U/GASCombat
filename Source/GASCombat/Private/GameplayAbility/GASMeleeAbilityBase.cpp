@@ -36,6 +36,11 @@ float UGASMeleeAbilityBase::GetMeleeDamageMultiplier() const
 	return 1.f;
 }
 
+float UGASMeleeAbilityBase::GetMeleeBaseDamage() const
+{
+	return BaseDamage;
+}
+
 UMotionWarpingComponent* UGASMeleeAbilityBase::GetWarpComponent() const
 {
 	if (const AActor* Avatar = GetAvatarActorFromActorInfo())
@@ -242,8 +247,16 @@ int32 UGASMeleeAbilityBase::ApplyMeleeDamage(const TArray<FHitResult>& HitResult
 			continue;
 		}
 
+		UGASAttributeSet* SourceAttributeSet = const_cast<UGASAttributeSet*>(SourceASC->GetSet<UGASAttributeSet>());
+		const float SourceCritChance = SourceAttributeSet ? SourceAttributeSet->GetCritChance() : 0.f;
+		const bool bCrit = FMath::FRandRange(0.f, 100.f) < SourceCritChance;
+
+		SpecHandle.Data->SetSetByCallerMagnitude(
+			GASGameplayTags::Data_Damage_Base, GetMeleeBaseDamage());
 		SpecHandle.Data->SetSetByCallerMagnitude(
 			GASGameplayTags::Data_Damage_Multiplier, GetMeleeDamageMultiplier());
+		SpecHandle.Data->SetSetByCallerMagnitude(
+			GASGameplayTags::Data_Damage_Crit, bCrit ? 1.f : 0.f);
 
 		UGASAttributeSet* TargetAttributeSet = const_cast<UGASAttributeSet*>(TargetASC->GetSet<UGASAttributeSet>());
 		const float HealthBefore = TargetAttributeSet ? TargetAttributeSet->GetHealth() : 0.f;
@@ -260,7 +273,7 @@ int32 UGASMeleeAbilityBase::ApplyMeleeDamage(const TArray<FHitResult>& HitResult
 			{
 				FeedbackLocation = Target->GetActorLocation();
 			}
-			AttackerCharacter->Multicast_OnHitFeedback(Target, FeedbackLocation, ActualDamage, false);
+			AttackerCharacter->Multicast_OnHitFeedback(Target, FeedbackLocation, ActualDamage, bCrit);
 		}
 		++AppliedCount;
 	}

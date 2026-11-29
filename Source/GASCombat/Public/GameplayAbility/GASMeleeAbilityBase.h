@@ -44,6 +44,9 @@ protected:
 	/** 子类覆写：伤害倍率，写入 SetByCaller(Data.Damage.Multiplier) */
 	virtual float GetMeleeDamageMultiplier() const;
 
+	/** 子类覆写：基础伤害，写入 SetByCaller(Data.Damage.Base) */
+	virtual float GetMeleeBaseDamage() const;
+
 	TArray<FHitResult> PerformMeleeTrace() const;
 
 	/** 目标合法性：有 ASC、非无敌、不同阵营 */
@@ -80,4 +83,7 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Combat|Trace")
 	float TraceDistance = 150.0f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Combat|Damage")
+	float BaseDamage = 10.0f;
 };
