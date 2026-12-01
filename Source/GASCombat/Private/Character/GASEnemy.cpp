@@ -6,6 +6,7 @@
 #include <AbilitySystem/GASAttributeSet.h>
 #include"Components/WidgetComponent.h"
 #include"Widget/GASUserWidget.h"
+#include "GameplayEffect/EnemyRewardComponent.h"
 AGASEnemy::AGASEnemy()
 {
 	//初始化ASC以及设置复制模式
@@ -32,6 +33,15 @@ int32 AGASEnemy::GetPlayerLevel()
 void AGASEnemy::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// 奖励组件未单独配等级时，跟随敌人自身 Level
+	if (UEnemyRewardComponent* Reward = FindComponentByClass<UEnemyRewardComponent>())
+	{
+		if (Reward->Level <= 1)
+		{
+			Reward->Level = Level;
+		}
+	}
 	if (!AbilitySystemComponent)return;
 	AbilitySystemComponent->InitAbilityActorInfo(this, this);//初始化AbilityActorInfo，拥有者和化身都是自己
 	Cast<UGASAbilitySystemComponent>(AbilitySystemComponent)->AbilityActorInfoSet();

@@ -2,10 +2,28 @@
 
 
 #include "GameMode/GASGameMode.h"
+#include "Character/GASEnemy.h"
+#include "Character/GASCharacter.h"
+#include "Player/GASPlayerState.h"
+#include "DataAsset/ProgressionDataAsset.h"
+#include "GameplayEffect/EnemyRewardComponent.h"
 #include "Character/GASCharacterBase.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+
+void AGASGameMode::PostLogin(APlayerController* NewPlayer)
+{
+	Super::PostLogin(NewPlayer);
+
+	if (NewPlayer)
+	{
+		if (AGASPlayerState* PS = NewPlayer->GetPlayerState<AGASPlayerState>())
+		{
+			PS->SetProgressionData(ProgressionData);
+		}
+	}
+}
 
 void AGASGameMode::RequestRespawn(AController* Controller)
 {
@@ -50,14 +68,44 @@ void AGASGameMode::RespawnPlayer(AController* Controller)
 
 void AGASGameMode::OnCharacterDied(AGASCharacterBase* Victim, AActor* Killer)
 {
-	if (!Victim)
+	if (!Victim || !Victim->HasAuthority())
 	{
 		return;
 	}
 
-	// 敌人（无 Controller）死亡：以后在这里发经验
-	if (Victim->GetController() == nullptr)
+	AGASEnemy* Enemy = Cast<AGASEnemy>(Victim);
+	if (!Enemy)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[GASGameMode] 敌人 %s 被 %s 击杀"), *Victim->GetName(), *GetNameSafe(Killer));
+		return;
 	}
+
+	AGASCharacter* KillerCharacter = Cast<AGASCharacter>(Killer);
+	AGASPlayerState* KillerState = KillerCharacter ? KillerCharacter->GetPlayerState<AGASPlayerState>() : nullptr;
+	if (!KillerState)
+	{
+		return;
+	}
+
+	UEnemyRewardComponent* Reward = Enemy->FindComponentByClass<UEnemyRewardComponent>();
+	if (Reward && Reward->IsXPAwarded())
+	{
+		return;
+	}
+
+	const int32 EnemyLevel = Reward ? FMath::Max(1, Reward->Level) : FMath::Max(1, Enemy->Level);
+	const float XP = Reward
+		? Reward->GetXPReward(ProgressionData)
+		: (ProgressionData
+			? ProgressionData->GetXPReward(FGameplayTag(), EnemyLevel)
+			: FMath::RoundToFloat(20.f * FMath::Pow(static_cast<float>(EnemyLevel), 1.2f)));
+
+	if (Reward)
+	{
+		Reward->MarkXPAwarded();
+	}
+
+	KillerState->AddExperience(XP, FGameplayTag());
+
+	UE_LOG(LogTemp, Log, TEXT("[XP] %s 击杀 Lv%d 敌人，获得 %.0f 经验"),
+		*KillerState->GetPlayerName(), EnemyLevel, XP);
 }

@@ -30,7 +30,10 @@ struct FUIWidgetRow :public FTableRowBase {
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FMessageWidgetRowSignature, FUIWidgetRow, Row);
 
 //属性变化委托声明
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAttributeChangedSignature, float, NewHealth);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAttributeChangedSignature, float, NewAttribute);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnXPChangedSignature, float, NewXP, float, XPToNext);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnLevelChangedUISignature, int32, NewLevel);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPointsChangedUISignature, int32, NewPoints);
 
 /**
  * 
@@ -63,6 +66,24 @@ public:
 
 	UPROPERTY(BlueprintAssignable,Category="GAS|Attributes")
 	FMessageWidgetRowSignature MessageWidgetRowDelegate;
+
+	UPROPERTY(BlueprintAssignable, Category = "GAS|Progression")
+	FOnXPChangedSignature OnXPChanged;
+
+	UPROPERTY(BlueprintAssignable, Category = "GAS|Progression")
+	FOnLevelChangedUISignature OnLevelChanged;
+
+	UPROPERTY(BlueprintAssignable, Category = "GAS|Progression")
+	FOnPointsChangedUISignature OnPointsChanged;
+
+	UFUNCTION()
+	void HandleExperienceChanged(float NewExperience, float XPToNext);
+
+	UFUNCTION()
+	void HandleLevelChanged(int32 NewLevel);
+
+	UFUNCTION()
+	void HandlePointsChanged(int32 NewPoints);
 
 	UPROPERTY(EditAnywhere)
 	TObjectPtr<UDataTable>MessageWidgetDataTable;

@@ -4,6 +4,7 @@
 #include "Widget/WidgetController/GASOverlayWidgetController.h"
 #include <AbilitySystem/GASAttributeSet.h>
 #include <AbilitySystem/GASAbilitySystemComponent.h>
+#include "Player/GASPlayerState.h"
 
 void UGASOverlayWidgetController::BroadcastInitialValue()
 {
@@ -12,6 +13,13 @@ void UGASOverlayWidgetController::BroadcastInitialValue()
 	OnMaxHealthChanged.Broadcast(GASAttributeSet->GetMaxHealth());
 	OnManaChanged.Broadcast(GASAttributeSet->GetMana());
 	OnMaxManaChanged.Broadcast(GASAttributeSet->GetMaxMana());
+
+	if (AGASPlayerState* PS = Cast<AGASPlayerState>(PlayerState))
+	{
+		OnXPChanged.Broadcast(PS->Experience, PS->GetXPToNextLevel());
+		OnLevelChanged.Broadcast(PS->Level);
+		OnPointsChanged.Broadcast(PS->AttributePoints);
+	}
 }
 
 void UGASOverlayWidgetController::BindCallbacksToDependencies()
@@ -45,6 +53,13 @@ void UGASOverlayWidgetController::BindCallbacksToDependencies()
 				OnMaxManaChanged.Broadcast(Data.NewValue);
 			}
 		);
+	if (AGASPlayerState* PS = Cast<AGASPlayerState>(PlayerState))
+	{
+		PS->OnExperienceChanged.AddDynamic(this, &UGASOverlayWidgetController::HandleExperienceChanged);
+		PS->OnLevelChanged.AddDynamic(this, &UGASOverlayWidgetController::HandleLevelChanged);
+		PS->OnAttributePointsChanged.AddDynamic(this, &UGASOverlayWidgetController::HandlePointsChanged);
+	}
+
 	Cast<UGASAbilitySystemComponent>(AbilitySystemComponent)->EffectAssetTags.AddLambda(
 		[this](const FGameplayTagContainer& AssetTags)
 		{
@@ -65,3 +80,18 @@ void UGASOverlayWidgetController::BindCallbacksToDependencies()
 }
 
 
+
+void UGASOverlayWidgetController::HandleExperienceChanged(float NewExperience, float XPToNext)
+{
+	OnXPChanged.Broadcast(NewExperience, XPToNext);
+}
+
+void UGASOverlayWidgetController::HandleLevelChanged(int32 NewLevel)
+{
+	OnLevelChanged.Broadcast(NewLevel);
+}
+
+void UGASOverlayWidgetController::HandlePointsChanged(int32 NewPoints)
+{
+	OnPointsChanged.Broadcast(NewPoints);
+}

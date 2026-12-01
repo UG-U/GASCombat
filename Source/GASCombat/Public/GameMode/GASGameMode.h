@@ -8,6 +8,7 @@
 #include "GASGameMode.generated.h"
 
 class AGASCharacterBase;
+class UProgressionDataAsset;
 
 /**
  * 全局规则：玩家重生、死亡通知。
@@ -22,12 +23,17 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Respawn")
 	void RequestRespawn(AController* Controller);
 
-	// 死亡统一入口（敌人以后在这里发经验）
+	// 死亡统一入口：敌人死亡时按奖励组件发经验
 	UFUNCTION(BlueprintCallable, Category = "Combat")
 	void OnCharacterDied(AGASCharacterBase* Victim, AActor* Killer);
 
+	virtual void PostLogin(APlayerController* NewPlayer) override;
+
 protected:
 	void RespawnPlayer(AController* Controller);
+
+	UPROPERTY(EditDefaultsOnly, Category = "Progression")
+	TObjectPtr<UProgressionDataAsset> ProgressionData;
 
 	// 重生延迟，可在 BP_GameMode 里调
 	UPROPERTY(EditDefaultsOnly, Category = "Respawn")

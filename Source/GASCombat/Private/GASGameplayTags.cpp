@@ -58,9 +58,20 @@ namespace GASGameplayTags {
 	UE_DEFINE_GAMEPLAY_TAG(State_Attacking, "State.Attacking");//¹¥»÷×´Ì¬
 	UE_DEFINE_GAMEPLAY_TAG(State_Invincible, "State.Invincible");//ÎÞµÐ×´Ì¬
 	UE_DEFINE_GAMEPLAY_TAG(State_Regen_Mana, "State.Regen.Mana");//»ØÀ¶×´Ì¬
-	UE_DEFINE_GAMEPLAY_TAG(State_Dead, "State.Dead");//ËÀÍö×´Ì¬
+	UE_DEFINE_GAMEPLAY_TAG(State_Dead, "State.Dead");
+	UE_DEFINE_GAMEPLAY_TAG(GameplayCue_LevelUp, "GameplayCue.LevelUp");//ËÀÍö×´Ì¬
 	UE_DEFINE_GAMEPLAY_TAG(State_Weapon_Dual, "State.Weapon.Dual");//Ë«µ¶ÐÎÌ¬
 	UE_DEFINE_GAMEPLAY_TAG(State_Weapon_Combined, "State.Weapon.Combined");//µ¥µ¶ÐÎÌ¬
+
+	/*
+	* µÐÈËÖÖÀà
+	*/
+	UE_DEFINE_GAMEPLAY_TAG(Enemy_Type_Paladin, "Enemy.Type.Paladin");
+	UE_DEFINE_GAMEPLAY_TAG(Enemy_Type_Ghoul, "Enemy.Type.Ghoul");
+	UE_DEFINE_GAMEPLAY_TAG(Enemy_Type_Goblin, "Enemy.Type.Goblin");
+	UE_DEFINE_GAMEPLAY_TAG(Enemy_Type_Shaman, "Enemy.Type.Shaman");
+	UE_DEFINE_GAMEPLAY_TAG(Enemy_Type_Demon, "Enemy.Type.Demon");
+
 }
 
 

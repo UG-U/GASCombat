@@ -2,6 +2,7 @@
 
 
 #include "Player/GASPlayerController.h"
+#include "Player/GASPlayerState.h"
 #include <EnhancedInputSubsystems.h>
 #include"GameFramework/Character.h"
 #include <EnhancedInput/GASInputComponent.h>
@@ -134,6 +135,19 @@ UGASAbilitySystemComponent* AGASPlayerController::GetGASASC()
 }
 
 
+
+bool AGASPlayerController::Server_SpendAttributePoint_Validate(FGameplayTag AttributeTag)
+{
+	return AttributeTag.IsValid();
+}
+
+void AGASPlayerController::Server_SpendAttributePoint_Implementation(FGameplayTag AttributeTag)
+{
+	if (AGASPlayerState* PS = GetPlayerState<AGASPlayerState>())
+	{
+		PS->TrySpendAttributePoint(AttributeTag);
+	}
+}
 
 void AGASPlayerController::HandlePlayerDeath()
 {

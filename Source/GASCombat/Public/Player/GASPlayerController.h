@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
+#include "GameplayTagContainer.h"
 #include <InputActionValue.h>
 #include "TimerManager.h"
 #include "GASPlayerController.generated.h"
@@ -29,6 +30,9 @@ public:
 
 	// 服务器：角色死亡后禁用输入并安排重生
 	void HandlePlayerDeath();
+
+	UFUNCTION(Server, Reliable, WithValidation)
+	void Server_SpendAttributePoint(FGameplayTag AttributeTag);
 
 	virtual void OnPossess(APawn* InPawn) override;
 protected:

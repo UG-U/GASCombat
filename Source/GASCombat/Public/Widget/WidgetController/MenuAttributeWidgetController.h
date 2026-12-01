@@ -11,6 +11,7 @@ class UAttributeInfo;
 struct FGASAttributeInfo;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FAttributeInfoSignature, const FGASAttributeInfo&, Info);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMenuPointsChangedSignature, int32, NewPoints);
 
 /**
  * 
@@ -30,4 +31,16 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	TObjectPtr<UAttributeInfo>DAAttributeInfo;
+
+	UPROPERTY(BlueprintAssignable, Category = "GAS|Progression")
+	FOnMenuPointsChangedSignature OnAttributePointsChanged;
+
+	UFUNCTION(BlueprintCallable, Category = "GAS|Progression")
+	void SpendAttributePoint(FGameplayTag AttributeTag);
+
+	UFUNCTION(BlueprintPure, Category = "GAS|Progression")
+	int32 GetAttributePoints() const;
+
+	UFUNCTION()
+	void HandlePointsChanged(int32 NewPoints);
 };

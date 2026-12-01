@@ -62,6 +62,37 @@ void AGASCharacterBase::InitialAttributes()
 	}
 }
 
+void AGASCharacterBase::RecalculateAttributes()
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+
+	UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
+	if (!ASC || !SecondaryAttributes)
+	{
+		return;
+	}
+
+	// 移除旧的一次性/无限 GE，重新应用以触发 MMC 重算
+	ASC->RemoveActiveGameplayEffectBySourceEffect(SecondaryAttributes, nullptr);
+
+	FGameplayEffectContextHandle Context = ASC->MakeEffectContext();
+	Context.AddSourceObject(this);
+	FGameplayEffectSpecHandle Spec = ASC->MakeOutgoingSpec(SecondaryAttributes, 1.f, Context);
+	if (Spec.IsValid())
+	{
+		ASC->ApplyGameplayEffectSpecToSelf(*Spec.Data.Get());
+	}
+
+	if (UGASAttributeSet* GASAS = const_cast<UGASAttributeSet*>(ASC->GetSet<UGASAttributeSet>()))
+	{
+		GASAS->SetHealth(FMath::Min(GASAS->GetHealth(), GASAS->GetMaxHealth()));
+		GASAS->SetMana(FMath::Min(GASAS->GetMana(), GASAS->GetMaxMana()));
+	}
+}
+
 void AGASCharacterBase::AddCharacterAbilities()
 {
 	UGASAbilitySystemComponent* GASASC = Cast<UGASAbilitySystemComponent>(GetAbilitySystemComponent());

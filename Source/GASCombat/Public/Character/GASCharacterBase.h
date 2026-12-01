@@ -48,6 +48,9 @@ public:
 
 	void InitialAttributes();
 
+	/** 升级/加点后重算次要属性并钳制当前值 */
+	void RecalculateAttributes();
+
 	void AddCharacterAbilities();
 
 	/* ---------------- 死亡 / 受击 ---------------- */
